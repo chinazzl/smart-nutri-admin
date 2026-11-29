@@ -68,16 +68,16 @@ export function getFoodById(id: string): Food | undefined {
   return allFoods.find((f) => f.id === id);
 }
 
-function calcNutrition(food: Food, weight: number): NutritionInfo {
-  const factor = weight / 100;
-  return {
-    calories: Math.round(food.perHundred.calories * factor),
-    protein: Math.round(food.perHundred.protein * factor * 10) / 10,
-    carbs: Math.round(food.perHundred.carbs * factor * 10) / 10,
-    fat: Math.round(food.perHundred.fat * factor * 10) / 10,
-    fiber: food.perHundred.fiber ? Math.round(food.perHundred.fiber * factor * 10) / 10 : undefined,
-  };
-}
+// function calcNutrition(food: Food, weight: number): NutritionInfo {
+//   const factor = weight / 100;
+//   return {
+//     calories: Math.round(food.perHundred.calories * factor),
+//     protein: Math.round(food.perHundred.protein * factor * 10) / 10,
+//     carbs: Math.round(food.perHundred.carbs * factor * 10) / 10,
+//     fat: Math.round(food.perHundred.fat * factor * 10) / 10,
+//     fiber: food.perHundred.fiber ? Math.round(food.perHundred.fiber * factor * 10) / 10 : undefined,
+//   };
+// }
 
 export async function getLogsByDate(date: string): Promise<DietLog[]> {
   const monthKey = getMonthKey(date);

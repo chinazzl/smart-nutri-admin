@@ -12,7 +12,7 @@ export interface LoginParams {
 
 // 用户注册参数（只需邮箱/手机号 + 密码）
 export interface RegisterParams {
-  account: string;  // 邮箱或手机号
+  username: string;  // 邮箱或手机号
   password: string;
 }
 
