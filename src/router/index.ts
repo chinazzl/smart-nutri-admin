@@ -29,6 +29,7 @@ export const MENU_CONFIG: MenuItem[] = [
   { path: '/nutrition', name: 'Nutrition', title: '饮食日记', icon: 'Dish', roles: ['user'] },
   { path: '/activity', name: 'Activity', title: '运动追踪', icon: 'Bicycle', roles: ['user'] },
   { path: '/ai-assistant', name: 'AiAssistant', title: 'AI健康助手', icon: 'ChatDotRound', roles: ['user'] },
+  { path: '/ai-health', name: 'AiHealth', title: 'AI健康问答', icon: 'MagicStick', roles: ['all'] },
   { path: '/profile', name: 'Profile', title: '健康档案', icon: 'User', roles: ['all'] },
   { path: '/user-management', name: 'UserManagement', title: '用户管理', icon: 'Grid', roles: ['admin'] },
 ];
@@ -62,6 +63,12 @@ export const asyncRoutes: Array<RouteRecordRaw> = [
         name: "AiAssistant",
         component: () => import("@/views/ai-assistant/index.vue"),
         meta: { title: "AI健康助手", icon: "ChatDotRound", roles: ['user'] },
+      },
+      {
+        path: "ai-health",
+        name: "AiHealth",
+        component: () => import("@/views/ai-health/index.vue"),
+        meta: { title: "AI健康问答", icon: "MagicStick", roles: ['all'] },
       },
       {
         path: "profile",
