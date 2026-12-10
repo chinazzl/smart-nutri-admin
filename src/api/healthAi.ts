@@ -11,7 +11,7 @@
  *   - data 内容如果是 JSON，会尝试取 content / text / delta 字段
  */
 
-export const HEALTH_AI_ASK_URL = 'http://localhost:9000/healthAi/ask';
+export const HEALTH_AI_ASK_URL = 'http://localhost:8100/nurti/healthAi/chat';
 
 export interface StreamHandlers {
   /** 解析后的增量文本 */
@@ -48,16 +48,23 @@ export async function askHealthAi(
   handlers: StreamHandlers,
   signal?: AbortSignal
 ): Promise<void> {
+  // 与 axios 实例 (src/api/request.ts) 保持一致：从 localStorage 读取 token
+  const token = localStorage.getItem('userToken');
+
   const res = await fetch(HEALTH_AI_ASK_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify({ content }),
     signal,
   });
 
+  if (res.status === 401) {
+    throw new Error('登录状态已失效（401），请重新登录后再试');
+  }
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} ${res.statusText}（${res.headers.get('content-type') ?? '无 content-type'}）`);
   }

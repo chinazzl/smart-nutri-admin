@@ -147,7 +147,7 @@
                             <!-- 邮箱或手机号 -->
                             <el-form-item prop="account">
                                 <el-input
-                                    v-model="registerForm.username"
+                                    v-model="registerForm.account"
                                     :placeholder="accountPlaceholder"
                                     :prefix-icon="accountIcon"
                                     clearable
@@ -258,7 +258,7 @@ const loginForm = reactive({
 });
 
 const registerForm = reactive({
-    username: "",
+    account: "",
     password: "",
     confirmPassword: "",
 });
@@ -268,7 +268,7 @@ const registerFormRef = ref<FormInstance>();
 
 // ──────────────── 账号类型自动识别 ────────────────
 const accountType = computed(() => {
-    const v = registerForm.username;
+    const v = registerForm.account;
     if (!v) return null;
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "email";
     if (/^1[3-9]\d{9}$/.test(v)) return "phone";
@@ -454,11 +454,11 @@ const handleRegisterClick = async () => {
     loading.value = true;
     try {
         await userStore.register({
-            username: registerForm.username,
+            username: registerForm.account,
             password: registerForm.password,
         });
         // 清空表单并切回登录
-        registerForm.username = "";
+        registerForm.account = "";
         registerForm.password = "";
         registerForm.confirmPassword = "";
         toggleMode();
