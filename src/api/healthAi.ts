@@ -1,10 +1,8 @@
 /**
  * AI 健康问答（流式）API
  *
- * 后端地址先写死，联调时只改这一处：
- *   http://localhost:9000/healthAi/ask
- *
- * 约定：POST JSON { content }，响应为 SSE（text/event-stream）。
+ * 约定：POST JSON { content, memoryId }，响应为 SSE（text/event-stream）。
+ * 同一会话的多轮请求复用同一个 memoryId。
  * 为了联调方便，解析器做了容错：
  *   - 兼容 `data: xxx` 的 SSE 行
  *   - 兼容裸文本分块 / NDJSON
@@ -45,6 +43,7 @@ function extractText(payload: string): string {
  */
 export async function askHealthAi(
   content: string,
+  memoryId: string,
   handlers: StreamHandlers,
   signal?: AbortSignal
 ): Promise<void> {
@@ -58,7 +57,7 @@ export async function askHealthAi(
       Accept: 'text/event-stream',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify({ content }),
+    body: JSON.stringify({ content, memoryId }),
     signal,
   });
 

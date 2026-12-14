@@ -7,7 +7,15 @@
         <span>AI 健康问答</span>
         <div class="header-actions">
           <span class="status" :class="statusClass">{{ statusText }}</span>
-          <el-button size="small" text @click="clearAll">清空</el-button>
+          <span class="clear-warning" id="clear-session-warning">清空后，当前会话将永久丢失，无法恢复。</span>
+          <el-button
+            size="small"
+            type="danger"
+            text
+            :disabled="streaming || !messages.length"
+            aria-describedby="clear-session-warning"
+            @click="clearAll"
+          >清空</el-button>
         </div>
       </div>
 
@@ -79,6 +87,12 @@ interface Msg {
   content: string;
 }
 
+function createMemoryId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+let memoryId = createMemoryId();
 const messages = ref<Msg[]>([]);
 const inputText = ref('');
 const rawLogs = ref<{ text: string; gap: number }[]>([]);
@@ -111,6 +125,7 @@ async function scrollToBottom() {
 
 function clearAll() {
   if (streaming.value) return;
+  memoryId = createMemoryId();
   messages.value = [];
   rawLogs.value = [];
   errorMsg.value = '';
@@ -139,6 +154,7 @@ async function onSend() {
   try {
     await askHealthAi(
       text,
+      memoryId,
       {
         onChunk: (chunk) => {
           const msg = messages.value.find((m) => m.id === aiId);
@@ -202,6 +218,15 @@ async function onSend() {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.clear-warning {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #fef0f0;
+  color: #a12626;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .status {
