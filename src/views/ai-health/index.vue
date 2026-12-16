@@ -12,7 +12,8 @@
             size="small"
             type="danger"
             text
-            :disabled="streaming || !messages.length"
+            :disabled="streaming || clearing || !messages.length"
+            :loading="clearing"
             aria-describedby="clear-session-warning"
             @click="clearAll"
           >清空</el-button>
@@ -79,7 +80,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
-import { askHealthAi, HEALTH_AI_ASK_URL } from '@/api/healthAi';
+import { askHealthAi, clearHealthAiMemory, HEALTH_AI_ASK_URL } from '@/api/healthAi';
 
 interface Msg {
   id: number;
@@ -97,6 +98,7 @@ const messages = ref<Msg[]>([]);
 const inputText = ref('');
 const rawLogs = ref<{ text: string; gap: number }[]>([]);
 const streaming = ref(false);
+const clearing = ref(false);
 const errorMsg = ref('');
 const scrollRef = ref();
 const logScrollRef = ref();
@@ -123,12 +125,23 @@ async function scrollToBottom() {
   logScrollRef.value?.setScrollTop(999999);
 }
 
-function clearAll() {
-  if (streaming.value) return;
-  memoryId = createMemoryId();
-  messages.value = [];
-  rawLogs.value = [];
-  errorMsg.value = '';
+async function clearAll() {
+  if (streaming.value || clearing.value) return;
+  clearing.value = true;
+  const currentMemoryId = memoryId;
+  try {
+    // 先清后端上下文，成功后再丢弃本地会话，失败时保留现场便于重试
+    await clearHealthAiMemory(currentMemoryId);
+    memoryId = createMemoryId();
+    messages.value = [];
+    rawLogs.value = [];
+    errorMsg.value = '';
+  } catch (e: any) {
+    errorMsg.value = e?.message || String(e);
+  } finally {
+    clearing.value = false;
+    await scrollToBottom();
+  }
 }
 
 function stop() {

@@ -10,6 +10,7 @@
  */
 
 export const HEALTH_AI_ASK_URL = 'http://localhost:8100/nurti/healthAi/chat';
+export const HEALTH_AI_MEMORY_URL = 'http://localhost:8100/nurti/healthAi/chat/memory';
 
 export interface StreamHandlers {
   /** 解析后的增量文本 */
@@ -35,6 +36,31 @@ function extractText(payload: string): string {
     }
   }
   return payload;
+}
+
+/**
+ * 清理后端保存的会话上下文。
+ * 参数 memoryId 以 query 形式传递（DELETE /chat/memory?memoryId=xxx）。
+ * 出错会抛出 Error，由调用方决定是否继续清空本地界面。
+ */
+export async function clearHealthAiMemory(memoryId: string): Promise<void> {
+  const token = localStorage.getItem('userToken');
+  const url = `${HEALTH_AI_MEMORY_URL}?${new URLSearchParams({ memoryId }).toString()}`;
+
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers: {
+      Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+
+  if (res.status === 401) {
+    throw new Error('登录状态已失效（401），请重新登录后再试');
+  }
+  if (!res.ok) {
+    throw new Error(`清理会话失败：HTTP ${res.status} ${res.statusText}`);
+  }
 }
 
 /**
