@@ -11,7 +11,8 @@
  * 3. 确保所有函数签名与真实 API 匹配（注意：后端可能返回完整 Food 对象，也可能是 foodId）
  * 4. 删除本文件
  */
-import type { Food, DietLog, MonthlyNutritionData, MealType, NutritionInfo } from '@/types/nutrition';
+import type { Food, DietLog, MonthlyNutritionData, MealType, DayNutritionSummary } from '@/types/nutrition';
+// import type { NutritionInfo } from '@/types/nutrition';
 import { calcNutrition } from '@/types/nutrition';
 import foodsData from '@/data/foods.json';
 
@@ -93,10 +94,8 @@ export async function addLog(
 ): Promise<DietLog> {
   const data = getStorage();
   const monthKey = getMonthKey(date);
-  if (!data[monthKey]) data[monthKey] = [];
-
-  const monthEntry = data[monthKey];
-  let dayEntry = monthEntry.find((d: any) => d.date === date);
+  const monthEntry = (data[monthKey] ??= []);
+  let dayEntry = monthEntry.find((d) => d.date === date);
 
   const log: DietLog = {
     id: genId(),
@@ -137,13 +136,14 @@ export async function updateLog(logId: string, date: string, weight: number): Pr
   const monthEntry = data[monthKey];
   if (!monthEntry) return;
 
-  const dayEntry = monthEntry.find((d: any) => d.date === date);
+  const dayEntry = monthEntry.find((d) => d.date === date);
   if (!dayEntry) return;
 
   const logIndex = dayEntry.logs.findIndex((l: DietLog) => l.id === logId);
   if (logIndex === -1) return;
 
   const oldLog = dayEntry.logs[logIndex];
+  if (!oldLog) return;
   dayEntry.totalCalories -= oldLog.nutrition.calories;
   dayEntry.totalProtein -= oldLog.nutrition.protein;
   dayEntry.totalCarbs -= oldLog.nutrition.carbs;
@@ -171,13 +171,14 @@ export async function deleteLog(logId: string, date: string): Promise<void> {
   const monthEntry = data[monthKey];
   if (!monthEntry) return;
 
-  const dayEntry = monthEntry.find((d: any) => d.date === date);
+  const dayEntry = monthEntry.find((d) => d.date === date);
   if (!dayEntry) return;
 
   const logIndex = dayEntry.logs.findIndex((l: DietLog) => l.id === logId);
   if (logIndex === -1) return;
 
   const log = dayEntry.logs[logIndex];
+  if (!log) return;
   dayEntry.totalCalories -= log.nutrition.calories;
   dayEntry.totalProtein -= log.nutrition.protein;
   dayEntry.totalCarbs -= log.nutrition.carbs;
@@ -187,7 +188,7 @@ export async function deleteLog(logId: string, date: string): Promise<void> {
   saveStorage(data);
 }
 
-export async function getMonthlyData(year: number, month: number): Promise<any[]> {
+export async function getMonthlyData(year: number, month: number): Promise<DayNutritionSummary[]> {
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
   const data = getStorage();
   return data[monthKey] ?? [];
@@ -258,7 +259,7 @@ function extractWeight(text: string, food: Food): number {
   ];
   for (const p of patterns) {
     const m = text.match(p);
-    if (m) {
+    if (m?.[1]) {
       let val = parseFloat(m[1]);
       const unit = m[2] || m[0].replace(/[\d.]/g, '');
       if (/个|杯|碗|根|片|包|瓶|罐/.test(unit) && food.defaultWeight) {

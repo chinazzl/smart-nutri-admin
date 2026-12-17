@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
-import type { ActivityLog, StretchSession, DayActivitySummary } from '@/types/activity';
+import type { DayActivitySummary } from '@/types/activity';
+// import type { ActivityLog, StretchSession } from '@/types/activity';
 import {
   getActivityByDate,
   addExerciseLog,

@@ -67,7 +67,7 @@
 
       <div class="stat-card">
         <div class="card-icon balance-icon">
-          <el-icon :size="22"><Scale /></el-icon>
+          <el-icon :size="22"><Odometer /></el-icon>
         </div>
         <div class="card-data">
           <div class="card-value" :class="{ negative: calorieBalance < 0 }">
@@ -265,7 +265,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue';
 import {
-  Plus, Bicycle, Timer, Dish, Scale, List, Delete, CircleCheck,
+  Plus, Bicycle, Timer, Dish, Odometer, List, Delete, CircleCheck,
   InfoFilled,
 } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';

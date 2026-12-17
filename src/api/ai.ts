@@ -12,6 +12,7 @@
  * 3. 删除本文件
  */
 import type { ChatSession, ChatMessage, AiContext } from '@/types/ai';
+const STORAGE_KEY = 'smart_nutri_ai_sessions';
 const MAX_MESSAGES_PER_SESSION = 50;
 
 function getStorage(): ChatSession[] {
@@ -83,15 +84,14 @@ export async function sendMessage(
     session.title = content.slice(0, 20) + (content.length > 20 ? '…' : '');
   }
 
-  // 构建系统提示词（含用户上下文）
-  const systemPrompt = buildSystemPrompt(context);
-  const conversationHistory = session.messages.slice(0, -1).map((m) => ({
-    role: m.role,
-    content: m.content,
-  }));
+  // Mock 暂不向模型发送提示词和历史消息，保留待接入的参数。
+  // const systemPrompt = buildSystemPrompt(context);
+  // const conversationHistory = session.messages.slice(0, -1).map((m) => ({
+  //   role: m.role,
+  //   content: m.content,
+  // }));
 
-  // Mock AI 回复
-  const aiResponse = await mockAiReply(content, session.messages.length, systemPrompt, context);
+  const aiResponse = await mockAiReply(content, context);
 
   const aiMsg: ChatMessage = {
     id: genId(),
@@ -111,6 +111,7 @@ export async function sendMessage(
   return aiMsg;
 }
 
+/* 预留：接入真实模型时用于构建系统提示词。
 function buildSystemPrompt(context?: AiContext): string {
   if (!context) {
     return '你是一位专业、友善的智能营养健康管理助手，擅长饮食建议、运动指导和健康科普。请用简洁专业的语言回复，适当使用 Markdown 格式。';
@@ -143,13 +144,9 @@ function buildSystemPrompt(context?: AiContext): string {
 
 请结合以上数据给出个性化建议。回复要简洁专业，适当使用 Markdown 格式（加粗、列表、表格等），不要超过200字。`;
 }
+*/
 
-async function mockAiReply(
-  userMsg: string,
-  _msgCount: number,
-  systemPrompt: string,
-  context?: AiContext
-): Promise<string> {
+async function mockAiReply(userMsg: string, context?: AiContext): Promise<string> {
   // 模拟网络延迟
   await new Promise((r) => setTimeout(r, 800 + Math.random() * 800));
 

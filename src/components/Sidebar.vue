@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { MENU_CONFIG } from '@/router';
-import { useUserStore } from '@/stores/user';
+// import { useUserStore } from '@/stores/user';
 
 const isCollapse = ref(false);
 

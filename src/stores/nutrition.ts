@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
-import type { Food, DietLog, DayNutritionSummary, MealType, NutritionInfo } from '@/types/nutrition';
+import type { Food, DietLog, DayNutritionSummary, MealType } from '@/types/nutrition';
+// import type { NutritionInfo } from '@/types/nutrition';
 import {
   addLog,
   updateLog,
@@ -17,7 +18,7 @@ export const useNutritionStore = defineStore('nutrition', () => {
   const currentDate = ref(new Date().toISOString().slice(0, 10));
   const currentYear = ref(new Date().getFullYear());
   const currentMonth = ref(new Date().getMonth());
-  const monthlyLogs = ref<any[]>([]);
+  const monthlyLogs = ref<DayNutritionSummary[]>([]);
   const todayLogs = ref<DietLog[]>([]);
   const loading = ref(false);
 

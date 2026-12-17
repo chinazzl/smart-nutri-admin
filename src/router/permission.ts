@@ -1,6 +1,7 @@
-import router, { MENU_CONFIG } from './index';
+import router from './index';
+// import { MENU_CONFIG } from './index';
 import { ElMessage } from 'element-plus';
-import { useUserStore } from '@/stores/user';
+// import { useUserStore } from '@/stores/user';
 
 const whiteList = ['/login'];
 

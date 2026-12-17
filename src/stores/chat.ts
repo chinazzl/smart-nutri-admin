@@ -39,8 +39,9 @@ export const useChatStore = defineStore('chat', () => {
     await deleteSession(sessionId);
     sessions.value = sessions.value.filter((s) => s.id !== sessionId);
     if (currentSessionId.value === sessionId) {
-      if (sessions.value.length > 0) {
-        await switchSession(sessions.value[0].id);
+      const firstSession = sessions.value[0];
+      if (firstSession) {
+        await switchSession(firstSession.id);
       } else {
         currentSessionId.value = null;
         messages.value = [];
@@ -112,9 +113,9 @@ export const useChatStore = defineStore('chat', () => {
         messages.value[idx] = reply;
       }
       // 同步 sessions 中的消息
-      const sessionIdx = sessions.value.findIndex((s) => s.id === currentSessionId.value);
-      if (sessionIdx !== -1) {
-        sessions.value[sessionIdx].messages = [...messages.value];
+      const session = sessions.value.find((s) => s.id === currentSessionId.value);
+      if (session) {
+        session.messages = [...messages.value];
       }
       return reply;
     } finally {

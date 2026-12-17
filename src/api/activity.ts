@@ -32,6 +32,7 @@ function genId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
+/* 预留：当前新增记录在各自的写入流程中初始化日期。
 function ensureDayEntry(date: string): ActivityData[string] {
   const data = getStorage();
   if (!data[date]) {
@@ -45,6 +46,7 @@ function ensureDayEntry(date: string): ActivityData[string] {
   }
   return data[date];
 }
+*/
 
 export { BUILTIN_EXERCISES };
 
@@ -105,7 +107,8 @@ export async function deleteExerciseLog(logId: string, date: string): Promise<vo
 
 export async function addStretchSession(
   date: string,
-  stretchId: string,
+  // _stretchId 保留调用签名；当前 Mock 仅保存拉伸名称等记录字段。
+  _stretchId: string,
   name: string,
   duration: number,
   calories: number

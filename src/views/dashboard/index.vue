@@ -372,10 +372,8 @@ function onQuickDrag(food: Food) {
 }
 
 async function quickAdd() {
-  if (periodFoods.value.length > 0) {
-    const food = periodFoods.value[0];
-    await onQuickDrag(food);
-  }
+  const food = periodFoods.value[0];
+  if (food) await onQuickDrag(food);
 }
 
 // ECharts 图表

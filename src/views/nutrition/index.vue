@@ -300,7 +300,8 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import dayjs from 'dayjs';
 import { useUserStore } from '@/stores/user';
 import { useNutritionStore } from '@/stores/nutrition';
-import type { Food as FoodType, DietLog, MealType, MealPeriod, MEAL_PERIODS } from '@/types/nutrition';
+import type { Food as FoodType, DietLog, MealType } from '@/types/nutrition';
+// import type { MealPeriod, MEAL_PERIODS } from '@/types/nutrition';
 import type { VNode } from 'vue';
 import FoodSearchDialog from '@/components/nutrition/FoodSearchDialog.vue';
 import AiInputDialog from '@/components/nutrition/AiInputDialog.vue';
@@ -391,16 +392,12 @@ function onDragover(cell: CalendarCell, _e: DragEvent) {
   dragoverCellKey.value = cell.key;
 }
 function onDragenter(cell: CalendarCell) {
-  const idx = calendarCells.value.findIndex((c) => c.key === cell.key);
-  if (idx !== -1) {
-    calendarCells.value[idx].isDragover = true;
-  }
+  const target = calendarCells.value.find((c) => c.key === cell.key);
+  if (target) target.isDragover = true;
 }
 function onDragleave(cell: CalendarCell) {
-  const idx = calendarCells.value.findIndex((c) => c.key === cell.key);
-  if (idx !== -1) {
-    calendarCells.value[idx].isDragover = false;
-  }
+  const target = calendarCells.value.find((c) => c.key === cell.key);
+  if (target) target.isDragover = false;
 }
 
 // 拖拽放置
@@ -431,12 +428,12 @@ function onDrop(cell: CalendarCell, _e: DragEvent) {
     nutritionStore.setCurrentDate(cell.dateStr);
     // 立即添加到默认餐次
     const defaultMeal = getDefaultMeal();
-    addDraggedFood(pendingFood.value, defaultMeal, cell.dateStr);
+    addDraggedFood(pendingFood.value, defaultMeal /* , cell.dateStr：已通过 setCurrentDate 设置 */);
   }
   pendingFood.value = null;
 }
 
-async function addDraggedFood(food: FoodType, mealType: MealType, date: string) {
+async function addDraggedFood(food: FoodType, mealType: MealType /* , date: string */) {
   const weight = food.defaultWeight ?? 100;
   await nutritionStore.addFoodLog(food, weight, mealType);
   ElMessage.success(`已添加 ${food.name} (${weight}g) 到${mealLabel(mealType)}`);
@@ -468,7 +465,7 @@ const mealOptions = [
 
 function confirmMeal(mealType: MealType) {
   if (pendingFood.value) {
-    addDraggedFood(pendingFood.value, mealType, selectedDateStr.value);
+    addDraggedFood(pendingFood.value, mealType);
   }
   mealPopover.visible = false;
   pendingFood.value = null;

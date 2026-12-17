@@ -90,7 +90,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
+// import { watch } from 'vue';
 import { InfoFilled, MagicStick, DocumentChecked, ChatDotRound } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import type { MealType, Food, NutritionInfo } from '@/types/nutrition';
@@ -123,8 +124,8 @@ const parsedItems = ref<ParsedItem[]>([]);
 
 const placeholder = '我今天早上吃了一个鸡蛋和一碗燕麦粥，中午吃了鸡胸肉沙拉...';
 
-const hour = new Date().getHours();
-const timeLabel = hour < 10 ? '早餐' : hour < 14 ? '午餐' : hour < 18 ? '下午茶' : '晚餐';
+// const hour = new Date().getHours();
+// const timeLabel = hour < 10 ? '早餐' : hour < 14 ? '午餐' : hour < 18 ? '下午茶' : '晚餐';
 
 const parsedSuggestions: Record<string, string> = {
   breakfast: '看起来是早餐，建议合理搭配蛋白质和碳水',

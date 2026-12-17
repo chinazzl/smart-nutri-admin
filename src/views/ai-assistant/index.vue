@@ -277,8 +277,9 @@ onMounted(async () => {
   await nutritionStore.loadTodayLogs();
   await activityStore.loadTodayActivity();
   await chatStore.loadSessions();
-  if (chatStore.sessions.length > 0 && !chatStore.currentSessionId) {
-    await chatStore.switchSession(chatStore.sessions[0].id);
+  const firstSession = chatStore.sessions[0];
+  if (firstSession && !chatStore.currentSessionId) {
+    await chatStore.switchSession(firstSession.id);
   }
 });
 </script>

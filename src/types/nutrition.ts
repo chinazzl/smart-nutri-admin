@@ -44,7 +44,7 @@ export interface DayNutritionSummary {
 }
 
 export interface MonthlyNutritionData {
-  [date: string]: DayNutritionSummary;
+  [month: string]: DayNutritionSummary[];
 }
 
 export interface MealPeriod {
